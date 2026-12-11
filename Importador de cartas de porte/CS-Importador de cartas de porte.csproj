@@ -135,6 +135,7 @@
       <DependentUpon>FormImportarCartasDePorte.cs</DependentUpon>
     </Compile>
     <Compile Include="Database\MovimientoCereal.cs" />
+    <Compile Include="Database\MovimientoCerealPesada.cs" />
     <Compile Include="Sistema\FormMainMenu.cs">
       <SubType>Form</SubType>
     </Compile>

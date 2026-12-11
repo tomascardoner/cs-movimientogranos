@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Data;
+using System.Globalization;
+using System.Text;
 using System.Windows.Forms;
 using CardonerSistemas;
 
@@ -228,12 +230,75 @@ namespace CS_Importador_de_cartas_de_porte.Database
             }
         }
 
+        internal static bool ObtenerPesadas(SqlServer database, MovimientoCereal movimientoCereal)
+        {
+            const string ErrorMessage = "Error al obtener las pesadas del movimiento de cereal desde la base de datos.";
+
+            List<SqlParameter> sqlParameters = new List<SqlParameter>
+            {
+                new SqlParameter("IDMovimiento_Cereal", SqlDbType.Int) { Value = movimientoCereal.IDMovimiento_Cereal }
+            };
+            if (!database.OpenDataReader(out SqlDataReader dataReader, "SELECT IDPesada, PesoNeto, Humedad, Zaranda FROM Movimiento_Cereal_Pesada WHERE IDMovimiento_Cereal = @IDMovimiento_Cereal ORDER BY IDPesada", CommandType.Text, CommandBehavior.SingleResult, sqlParameters, ErrorMessage))
+            {
+                return false;
+            }
+            try
+            {
+                movimientoCereal.Pesadas.Clear();
+                while (dataReader.Read())
+                {
+                    movimientoCereal.Pesadas.Add(new MovimientoCerealPesada
+                    {
+                        IDPesada = SqlServerValues.GetInteger(dataReader, "IDPesada"),
+                        PesoNeto = SqlServerValues.GetIntegerSafeAsNull(dataReader, "PesoNeto"),
+                        Humedad = SqlServerValues.GetDecimalSafeAsNull(dataReader, "Humedad"),
+                        Zaranda = SqlServerValues.GetDecimalSafeAsNull(dataReader, "Zaranda")
+                    });
+                }
+                dataReader.Close();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                dataReader.Close();
+                Error.ProcessError(ex, ErrorMessage);
+                return false;
+            }
+        }
+
+        // Arma la lista de pesadas con el mismo formato que usa CS-Movimiento de Granos (VB6) y que
+        // interpreta usp_Movimiento_Cereal_ParseAndInsertPesadas: "IDPesada¬PesoNeto¬Humedad¬Zaranda|..."
+        private static object ArmarListaDePesadas(List<MovimientoCerealPesada> pesadas)
+        {
+            const string Separador = "|";
+            const string Delimitador = "¬";
+            const string ValorNulo = "NULL";
+
+            if (pesadas == null || pesadas.Count == 0)
+            {
+                return DBNull.Value;
+            }
+
+            StringBuilder lista = new StringBuilder();
+            foreach (MovimientoCerealPesada pesada in pesadas)
+            {
+                lista.Append(pesada.IDPesada.ToString(CultureInfo.InvariantCulture)).Append(Delimitador);
+                lista.Append(pesada.PesoNeto.HasValue ? pesada.PesoNeto.Value.ToString(CultureInfo.InvariantCulture) : ValorNulo).Append(Delimitador);
+                lista.Append(pesada.Humedad.HasValue ? pesada.Humedad.Value.ToString(CultureInfo.InvariantCulture) : ValorNulo).Append(Delimitador);
+                lista.Append(pesada.Zaranda.HasValue ? pesada.Zaranda.Value.ToString(CultureInfo.InvariantCulture) : ValorNulo).Append(Separador);
+            }
+            return lista.ToString();
+        }
+
         internal static bool Actualizar(SqlServer database, MovimientoCereal movimientoCereal)
         {
+            // Los campos que no se obtienen de la carta de porte (humedad, zaranda, contrato, pesadas, etc.) se envían
+            // con el valor que ya tiene el movimiento, para no borrar los datos cargados en CS-Movimiento de Granos.
+            // En un movimiento nuevo esos valores están vacíos.
             List<SqlParameter> sqlParameters = new List<SqlParameter>()
             {
                 new SqlParameter("ComprobanteNumero", SqlDbType.Char) { Value = movimientoCereal.ComprobanteNumero },
-                new SqlParameter("IDCartaPorte_Talonario", SqlDbType.Int) { Value = DBNull.Value },
+                new SqlParameter("IDCartaPorte_Talonario", SqlDbType.Int) { Value = SqlServerValues.SetValue(movimientoCereal.IDCartaPorte_Talonario) },
                 new SqlParameter("CTGNumero", SqlDbType.BigInt) { Value = movimientoCereal.CTGNumero },
                 new SqlParameter("FechaCarga", SqlDbType.Date) { Value = movimientoCereal.FechaCarga },
                 new SqlParameter("IDEntidad_Titular", SqlDbType.Int) { Value = movimientoCereal.IDEntidad_Titular },
@@ -247,16 +312,16 @@ namespace CS_Importador_de_cartas_de_porte.Database
                 new SqlParameter("IDEntidad_Chofer", SqlDbType.Int) { Value = SqlServerValues.SetValue(movimientoCereal.IDEntidad_Chofer) },
                 new SqlParameter("IDCosecha", SqlDbType.TinyInt) { Value = movimientoCereal.IDCosecha },
                 new SqlParameter("IDCereal", SqlDbType.TinyInt) { Value = movimientoCereal.IDCereal },
-                new SqlParameter("IDContrato", SqlDbType.Int) { Value = DBNull.Value },
+                new SqlParameter("IDContrato", SqlDbType.Int) { Value = SqlServerValues.SetValue(movimientoCereal.IDContrato) },
                 new SqlParameter("PesoBruto", SqlDbType.Int) { Value = movimientoCereal.PesoBruto },
                 new SqlParameter("PesoTara", SqlDbType.Int) { Value = movimientoCereal.PesoTara },
                 new SqlParameter("PesoNeto", SqlDbType.Int) { Value = movimientoCereal.PesoNeto },
                 new SqlParameter("Volatil", SqlDbType.Decimal) { Value = SqlServerValues.SetValue(movimientoCereal.Volatil) },
-                new SqlParameter("Humedad", SqlDbType.Decimal) { Value = DBNull.Value },
-                new SqlParameter("Zaranda", SqlDbType.Decimal) { Value = DBNull.Value },
+                new SqlParameter("Humedad", SqlDbType.Decimal) { Value = SqlServerValues.SetValue(movimientoCereal.Humedad) },
+                new SqlParameter("Zaranda", SqlDbType.Decimal) { Value = SqlServerValues.SetValue(movimientoCereal.Zaranda) },
                 new SqlParameter("IDOrigenDestino_Origen", SqlDbType.SmallInt) { Value = SqlServerValues.SetValue(movimientoCereal.IDOrigenDestino_Origen) },
                 new SqlParameter("IDOrigenDestino_Destino", SqlDbType.SmallInt) { Value = SqlServerValues.SetValue(movimientoCereal.IDOrigenDestino_Destino) },
-                new SqlParameter("CTGCancelacion", SqlDbType.Int) { Value = DBNull.Value },
+                new SqlParameter("CTGCancelacion", SqlDbType.Int) { Value = SqlServerValues.SetValue(movimientoCereal.CTGCancelacion) },
                 new SqlParameter("TransporteDominioCamion", SqlDbType.VarChar) { Value = SqlServerValues.SetValue(movimientoCereal.TransporteDominioCamion) },
                 new SqlParameter("TransporteDominioAcoplado", SqlDbType.VarChar) { Value = SqlServerValues.SetValue(movimientoCereal.TransporteDominioAcoplado) },
                 new SqlParameter("TransporteKilometro", SqlDbType.SmallInt) { Value = SqlServerValues.SetValue(movimientoCereal.TransporteKilometro) },
@@ -264,12 +329,12 @@ namespace CS_Importador_de_cartas_de_porte.Database
                 new SqlParameter("TransporteTarifa", SqlDbType.Money) { Value = SqlServerValues.SetValue(movimientoCereal.TransporteTarifa) },
                 new SqlParameter("FechaHoraArribo", SqlDbType.SmallDateTime) { Value = SqlServerValues.SetValue(movimientoCereal.FechaHoraArribo) },
                 new SqlParameter("FechaHoraDescarga", SqlDbType.SmallDateTime) { Value = SqlServerValues.SetValue(movimientoCereal.FechaHoraDescarga) },
-                new SqlParameter("DeclaraIPRO", SqlDbType.Bit) { Value = false },
+                new SqlParameter("DeclaraIPRO", SqlDbType.Bit) { Value = movimientoCereal.DeclaraIPRO },
                 new SqlParameter("IDCartaPorte_MotivoAnulacion", SqlDbType.TinyInt) { Value = SqlServerValues.SetValue(movimientoCereal.IDCartaPorte_MotivoAnulacion) },
                 new SqlParameter("Notas", SqlDbType.VarChar) { Value = SqlServerValues.SetValue(movimientoCereal.Notas) },
-                new SqlParameter("Calculo_TarifaIndice", SqlDbType.SmallInt) { Value = DBNull.Value },
+                new SqlParameter("Calculo_TarifaIndice", SqlDbType.SmallInt) { Value = SqlServerValues.SetValue(movimientoCereal.Calculo_TarifaIndice) },
                 new SqlParameter("IDUsuario", SqlDbType.TinyInt) { Value = Properties.Settings.Default.IdUsuarioImportador },
-                new SqlParameter("StringListOfIDPesadaCompleta", SqlDbType.VarChar) { Value = DBNull.Value }
+                new SqlParameter("StringListOfIDPesadaCompleta", SqlDbType.VarChar, 1000) { Value = ArmarListaDePesadas(movimientoCereal.Pesadas) }
             };
             if (movimientoCereal.Tipo == Constantes.MovimientoTipoEntrada)
             {

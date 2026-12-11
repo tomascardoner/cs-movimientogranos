@@ -913,8 +913,16 @@ namespace CS_Importador_de_cartas_de_porte
                 {
                     movimiento_CerealEnBD.Volatil = VerificarValores(movimiento_CerealEnBD.Volatil, movimiento_CerealEnPdf.Volatil, ref actualizar);
                 }
-                movimiento_CerealEnBD.IDOrigenDestino_Origen = VerificarValores(movimiento_CerealEnBD.IDOrigenDestino_Origen, movimiento_CerealEnPdf.IDOrigenDestino_Origen, ref actualizar);
-                movimiento_CerealEnBD.IDOrigenDestino_Destino = VerificarValores(movimiento_CerealEnBD.IDOrigenDestino_Destino, movimiento_CerealEnPdf.IDOrigenDestino_Destino, ref actualizar);
+                // Sólo actualizo el origen y el destino si se pudieron determinar desde la carta de porte,
+                // para no borrar los que ya estén cargados (búsqueda sin resultado, por dirección, o no se quiso reintentar)
+                if (movimiento_CerealEnPdf.IDOrigenDestino_Origen.HasValue)
+                {
+                    movimiento_CerealEnBD.IDOrigenDestino_Origen = VerificarValores(movimiento_CerealEnBD.IDOrigenDestino_Origen, movimiento_CerealEnPdf.IDOrigenDestino_Origen, ref actualizar);
+                }
+                if (movimiento_CerealEnPdf.IDOrigenDestino_Destino.HasValue)
+                {
+                    movimiento_CerealEnBD.IDOrigenDestino_Destino = VerificarValores(movimiento_CerealEnBD.IDOrigenDestino_Destino, movimiento_CerealEnPdf.IDOrigenDestino_Destino, ref actualizar);
+                }
                 movimiento_CerealEnBD.TransporteDominioCamion = VerificarValores(movimiento_CerealEnBD.TransporteDominioCamion, movimiento_CerealEnPdf.TransporteDominioCamion, ref actualizar);
                 movimiento_CerealEnBD.TransporteDominioAcoplado = VerificarValores(movimiento_CerealEnBD.TransporteDominioAcoplado, movimiento_CerealEnPdf.TransporteDominioAcoplado, ref actualizar);
                 movimiento_CerealEnBD.TransporteKilometro = VerificarValores(movimiento_CerealEnBD.TransporteKilometro, movimiento_CerealEnPdf.TransporteKilometro, ref actualizar);
@@ -925,6 +933,11 @@ namespace CS_Importador_de_cartas_de_porte
                 movimiento_CerealEnBD.IDCartaPorte_MotivoAnulacion = VerificarValores(movimiento_CerealEnBD.IDCartaPorte_MotivoAnulacion, movimiento_CerealEnPdf.IDCartaPorte_MotivoAnulacion, ref actualizar);
                 if (actualizar)
                 {
+                    // Cargo las pesadas existentes, porque el SP de actualización elimina el detalle y lo vuelve a insertar
+                    if (!Database.MovimientoCerealMetodos.ObtenerPesadas(database, movimiento_CerealEnBD))
+                    {
+                        return ResultadosProcesamiento.Error;
+                    }
                     if (Database.MovimientoCerealMetodos.Actualizar(database, movimiento_CerealEnBD))
                     {
                         return ResultadosProcesamiento.Modificada;

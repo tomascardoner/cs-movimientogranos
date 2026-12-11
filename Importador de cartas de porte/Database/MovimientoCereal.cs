@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace CS_Importador_de_cartas_de_porte.Database
 {
@@ -58,6 +59,10 @@ namespace CS_Importador_de_cartas_de_porte.Database
         internal DateTime? FechaHoraEnvioBolsaTech { get; set; }
         internal bool? Certificado { get; set; }
         internal int? KilogramoAplicado { get; set; }
+
+        // Pesadas asociadas: se cargan antes de actualizar un movimiento existente,
+        // porque usp_Movimiento_Cereal_Update elimina y vuelve a insertar el detalle de pesadas
+        internal List<MovimientoCerealPesada> Pesadas { get; set; } = new List<MovimientoCerealPesada>();
 
         internal bool IsNew { get; set; } = true;
         internal bool IsFound { get; set; } = false;
