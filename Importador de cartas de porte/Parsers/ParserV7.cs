@@ -40,9 +40,9 @@ namespace CS_Importador_de_cartas_de_porte
         internal const string SeccionB = "B - GRANO / ESPECIE";
         internal const string GranoTipoPrefijo = "Tipo: ";
         internal const string CampaniaPrefijo = "Campaña: ";
-        internal const string PesoBrutoPrefijo = "Peso Bruto ";
-        internal const string PesoTaraPrefijo = "Peso Tara ";
-        internal const string PesoNetoPrefijo = "Peso Neto ";
+        internal const string PesoBrutoPrefijo = "Peso Bruto (kg): ";
+        internal const string PesoTaraPrefijo = "Peso Tara (kg): ";
+        internal const string PesoNetoPrefijo = "Peso Neto (kg): ";
 
         // Secciones
         private const string SeccionC = "C - PROCEDENCIA";
@@ -346,8 +346,8 @@ namespace CS_Importador_de_cartas_de_porte
             const string NumeroPlantaInicio = "Es un campo: ";
             const string NumeroPlantaFin = " ";
             const string LocalidadInicio = "Localidad: ";
-            const string LocalidadFin = "Provincia: ";
-            const string ProvinciaInicio = "Provincia: ";
+            const string LocalidadFin = "Provincia ";
+            const string ProvinciaInicio = "Provincia ";
 
             string[] filas = CommonFunctions.ObtenerTextoEntreDelimitadores(texto, SeccionC, SeccionD).Split(separators, StringSplitOptions.RemoveEmptyEntries);
             if (filas[1].Contains(NumeroPlanta))

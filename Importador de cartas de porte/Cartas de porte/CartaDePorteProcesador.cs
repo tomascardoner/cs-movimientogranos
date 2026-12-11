@@ -164,17 +164,17 @@ namespace CS_Importador_de_cartas_de_porte
                         return false;
                 }
             }
-            else if (texto.StartsWith(Constantes.CartaPorteVersion2_3_4_5_6TextoInicio))
+            else if (texto.StartsWith(Constantes.CartaPorteVersion_2_3_4_5_6_7_TextoInicio))
             {
-                if (texto.Contains(Constantes.CartaPorteVersion3_4_5_6Texto))
+                if (texto.Contains(Constantes.CartaPorteVersion_3_4_5_6_Texto))
                 {
-                    if (texto.Contains(Constantes.CartaPorteVersion3Texto))
+                    if (texto.Contains(Constantes.CartaPorteVersion_3_Texto))
                     {
                         parser = new ParserV3();
                     }
-                    else if(texto.Contains(Constantes.CartaPorteVersion4Texto))
+                    else if(texto.Contains(Constantes.CartaPorteVersion_4_Texto))
                     {
-                        if (texto.Contains(Constantes.CartaPorteVersion7Texto))
+                        if (texto.Contains(Constantes.CartaPorteVersion_7_Texto))
                         {
                             parser = new ParserV7();
                         }
@@ -183,9 +183,9 @@ namespace CS_Importador_de_cartas_de_porte
                             parser = new ParserV4();
                         }
                     }
-                    else if (texto.Contains(Constantes.CartaPorteVersion5_6Texto))
+                    else if (texto.Contains(Constantes.CartaPorteVersion_5_6_Texto))
                     {
-                        if (texto.Contains(Constantes.CartaPorteVersion5Texto))
+                        if (texto.Contains(Constantes.CartaPorteVersion_5_Texto))
                         {
                             parser = new ParserV5();
                         }

@@ -10,13 +10,13 @@
         internal const string ArchivosPatronBusqueda = "cpe-?????-???????*.pdf";
         internal const string ArchivosSufijoAnulada = "anulada.pdf";
         internal const string CartaPorteVersion1TextoInicio = "\nCarta de Porte Electrónica\n";
-        internal const string CartaPorteVersion2_3_4_5_6TextoInicio = "\nFecha: ";
-        internal const string CartaPorteVersion3_4_5_6Texto = "\nN° CPE:\nAutomotor";
-        internal const string CartaPorteVersion3Texto = "Localidad:\n";
-        internal const string CartaPorteVersion4Texto = "Grano / especie:";
-        internal const string CartaPorteVersion5_6Texto = "Campaña:";
-        internal const string CartaPorteVersion5Texto = "Es un campo: Dirección:";
-        internal const string CartaPorteVersion7Texto = "Grano / especie: Tipo:";
+        internal const string CartaPorteVersion_2_3_4_5_6_7_TextoInicio = "\nFecha: ";
+        internal const string CartaPorteVersion_3_4_5_6_Texto = "\nN° CPE:\nAutomotor";
+        internal const string CartaPorteVersion_3_Texto = "Localidad:\n";
+        internal const string CartaPorteVersion_4_Texto = "Grano / especie:";
+        internal const string CartaPorteVersion_5_6_Texto = "Campaña:";
+        internal const string CartaPorteVersion_5_Texto = "Es un campo: Dirección:";
+        internal const string CartaPorteVersion_7_Texto = "Grano / especie: Tipo:";
 
     }
 }
